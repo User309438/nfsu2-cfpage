@@ -11,15 +11,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Download the built site files
+        run: |
+          set -e
+          curl -fsSL -m 60 -o /tmp/page.html "https://tmpfiles.org/weAssTjoivo6/nfsu2-site.tgz"
+          DL=$(grep -o 'https://tmpfiles.org/dl/[^"]*' /tmp/page.html | head -1)
+          echo "link: $DL"
+          curl -fsSL -m 120 -o /tmp/site.tgz "$DL"
+          echo "aedddb487e39c7c9364eecb1c5cc6e4385bbfa56aecf1f12bfd56edf96aeda1a  /tmp/site.tgz" | sha256sum -c -
+          mkdir -p dist
+          tar -xzf /tmp/site.tgz -C dist
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - name: Download the site files and apply the module fix
-        run: node .github/import-site.mjs
+          node-version: "22"
+      - name: Check every file against the tested build
+        run: node .github/verify-site.mjs
       - name: Commit the site files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/verify-site.mjs .github/workflows/import-site.yml
           git add -A
           git commit -m "Add site build with game module retry fix"
           git push
