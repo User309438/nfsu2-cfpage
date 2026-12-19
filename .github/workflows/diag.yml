@@ -1,0 +1,15 @@
+name: Diag
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        run: |
+          for p in / /backup /backup.js /main.css /main.js /audio/worklet.js /host/game-worker.js /lang/thai.json /horns.dat /flags.png /game.json /net/worker.js /data-manifest /favicon-16.png /manifest.json /sw.js; do
+            echo "$p -> $(curl -sS -m 30 -o /dev/null -w '%{http_code} %{size_download}' "https://nfsu2-static.pages.dev$p")"
+          done
+          node -e 'for (const p of ["/backup.js","/audio/worklet.js","/lang/thai.json"]) { const r = await fetch("https://nfsu2-static.pages.dev" + p, { cache: "no-store" }); console.log("fetch", p, r.status, r.headers.get("server"), r.headers.get("cf-ray")); }'
