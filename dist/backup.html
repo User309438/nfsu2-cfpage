@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Game data backup — Underground 2 Revived</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0d0d0d; color: #eee; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  h2 { font-size: 19px; margin: 28px 0 6px; }
+  p { margin: 8px 0; }
+  .hint { color: #aaa; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+  .btn { display: inline-block; padding: 9px 16px; border: 1px solid #555; border-radius: 6px; background: #1d1d1d; color: #eee;
+         font: inherit; cursor: pointer; text-decoration: none; }
+  .btn:hover:not(:disabled) { background: #2a2a2a; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .bar { height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin-top: 14px; }
+  .bar-fill { height: 100%; width: 0; background: #e33; transition: width .2s; }
+  .msg { min-height: 24px; margin-top: 12px; }
+  .msg.warn { color: #f6b04a; }
+  input[type=file] { color: #ccc; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Game data backup</h1>
+  <p>The game keeps its preloaded data inside this browser. On this page you can save that data to one file, keep the file on a USB drive, and load it into the browser on another device. Then the game does not download it again.</p>
+  <p class="hint">Close the game tab (or stop preloading) before you use this page. The page must be opened on the same address as the game, for example https://nfsu2-static.pages.dev/backup.html.</p>
+
+  <h2>1. Save the data from this device</h2>
+  <p class="hint" id="have">Counting the game data on this device…</p>
+  <div class="row">
+    <button type="button" class="btn" id="save" disabled>Save to a file</button>
+  </div>
+  <p class="hint">Chrome and Edge ask where to save the file. In other browsers the file goes to your Downloads folder. The file is about as big as the data on this device (about 1.9 GB when all of it is there).</p>
+
+  <h2>2. Load data on this device from a file</h2>
+  <p class="hint">Pick the backup file you saved before (for example from your USB drive). The data is added to this browser, and the game shows it as data on this device.</p>
+  <div class="row">
+    <input type="file" id="open" accept=".bin,.nfsu2,.dat,application/octet-stream" disabled>
+  </div>
+
+  <div class="bar" id="bar" hidden><div class="bar-fill" id="fill"></div></div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="row"><a class="btn" href="/">Back to the game</a></div>
+</main>
+<script type="module" src="/backup.js"></script>
+</body>
+</html>
