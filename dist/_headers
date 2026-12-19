@@ -1,0 +1,18 @@
+# Headers for Cloudflare Pages, module-only build (--pages-lite).
+# The page shares memory between its workers, so it must be cross-origin isolated.
+# Only /game.wasm comes from a function (it sets its own headers). Everything else is static;
+# there is no /data/ route: the game data comes from the browser (the backup file).
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  Cache-Control: no-cache
+
+/game.json
+  Cache-Control: no-cache
+  Content-Type: application/json; charset=utf-8
+
+/data-manifest
+  Cache-Control: no-cache
+  Content-Type: application/json; charset=utf-8
