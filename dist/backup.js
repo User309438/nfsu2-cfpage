@@ -6,7 +6,10 @@
 //   files...            the raw bytes of each file of OPFS "cache" (data files and their ".have" block lists)
 //   table               JSON: { v: 1, made: "<date>", files: [{ name, size, off, crc }] }
 //   footer (16 bytes)   "NFSU2D01", uint32 LE table length, uint32 LE CRC32 of the table
+// It also loads the game data from an offline file (nfsu2-offline.bin, made by make-offline.sh),
+// layout "NFSU2O01": its "data/<path>" files go into the browser under the game's cache names.
 const MAGIC = 'NFSU2D01';
+const OFFLINE_MAGIC = 'NFSU2O01';
 const CHUNK = 4 * 1024 * 1024;      // read/write size
 const CACHE_DIR = 'cache';
 
@@ -157,6 +160,19 @@ async function save() {
 
 /* ---------- load ---------- */
 
+/* The game finds its cached data by these flat names (the same rule as the game itself):
+   the path with other characters replaced by "_", then the size and the modified time. */
+const flatName = m => `${m.path.replace(/[^A-Za-z0-9._-]/g, '_')}.${m.size}.${m.mtime}`;
+
+async function manifestByPath() {
+  const r = await fetch('/data-manifest', { cache: 'no-store' });
+  if (!r.ok) throw new Error(`This page cannot read the game data list (HTTP ${r.status}). Open this page from the game's site.`);
+  const m = await r.json();
+  const map = new Map();
+  for (const e of m?.files ?? []) if (!e.d && typeof e.p === 'string') map.set(e.p, { path: e.p, size: e.s ?? 0, mtime: e.m ?? 0 });
+  return map;
+}
+
 async function load(file) {
   if (busy) return;
   setBusy(true);
@@ -167,7 +183,9 @@ async function load(file) {
     const size = file.size;
     if (size < 8 + 16) throw new Error('This file is too small to be a game data backup.');
     const tail = new Uint8Array(await file.slice(size - 16).arrayBuffer());
-    if (dec.decode(tail.subarray(0, 8)) !== MAGIC) throw new Error('This is not a game data backup file made by this page. Pick the file you saved with "Save to a file".');
+    const magic = dec.decode(tail.subarray(0, 8));
+    if (magic !== MAGIC && magic !== OFFLINE_MAGIC)
+      throw new Error('This is not a game data backup file made by this page. Pick the file you saved with "Save to a file", or a full nfsu2-offline.bin with your game data inside.');
     const tv = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
     const tlen = tv.getUint32(8, true), tcrc = tv.getUint32(12, true);
     if (tlen > size - 8 - 16) throw new Error('This backup file is incomplete or damaged. Copy it to the USB drive again.');
@@ -177,16 +195,36 @@ async function load(file) {
     try { tab = JSON.parse(dec.decode(tbuf)); } catch { throw new Error('This backup file has a list this page cannot read.'); }
     if (tab?.v !== 1 || !Array.isArray(tab.files)) throw new Error('This backup file has an unknown version. Use the backup page from the same site version.');
     const end = size - 16 - tlen;
-    for (const e of tab.files) {
-      if (typeof e?.name !== 'string' || !/^[A-Za-z0-9._-]+$/.test(e.name) || e.name === '.' || e.name === '..')
-        throw new Error('This backup file has a bad file name inside. It cannot be loaded.');
-      if (!(e.off >= 8) || !(e.size >= 0) || e.off + e.size > end)
-        throw new Error('This backup file is incomplete or damaged. Copy it to the USB drive again.');
+    /* items: the files to write into the browser's cache folder. have: blocks for its ".have" list (0 = none) */
+    const items = [];
+    let leftOut = 0;
+    if (magic === MAGIC) {
+      for (const e of tab.files) {
+        if (typeof e?.name !== 'string' || !/^[A-Za-z0-9._-]+$/.test(e.name) || e.name === '.' || e.name === '..')
+          throw new Error('This backup file has a bad file name inside. It cannot be loaded.');
+        if (!(e.off >= 8) || !(e.size >= 0) || e.off + e.size > end)
+          throw new Error('This backup file is incomplete or damaged. Copy it to the USB drive again.');
+        items.push({ name: e.name, off: e.off, size: e.size, crc: e.crc, have: 0 });
+      }
+    } else {
+      const man = await manifestByPath();
+      for (const e of tab.files) {
+        if (typeof e?.name !== 'string' || !/^[A-Za-z0-9._/-]+$/.test(e.name) || e.name.startsWith('/') || e.name.split('/').includes('..'))
+          throw new Error('This offline file has a bad file name inside. It cannot be loaded.');
+        if (!(e.off >= 8) || !(e.size >= 0) || e.off + e.size > end)
+          throw new Error('This offline file is incomplete or damaged. Copy it to the USB drive again.');
+        if (!e.name.startsWith('data/')) continue;    // the site and game.wasm files: the site already has them
+        const m = man.get(e.name.slice(5));
+        if (!m || m.size !== e.size) { leftOut++; continue; }   // data this site does not use
+        items.push({ name: flatName(m), off: e.off, size: e.size, crc: e.crc, have: Math.max(1, Math.ceil(e.size / CHUNK)) });
+      }
+      if (!items.length)
+        throw new Error('This offline file has no game data inside. Make the full nfsu2-offline.bin with your game folder, or pick the backup file you saved with "Save to a file".');
     }
-    total = tab.files.reduce((n, e) => n + e.size, 0);
+    total = items.reduce((n, e) => n + e.size + e.have, 0);
     const root = await navigator.storage.getDirectory();
     const dir = await root.getDirectoryHandle(CACHE_DIR, { create: true });
-    for (const e of tab.files) {
+    for (const e of items) {
       const fh = await dir.getFileHandle(e.name, { create: true });
       const w = await fh.createWritable();
       let crc = 0xffffffff, last = 0;
@@ -208,9 +246,23 @@ async function load(file) {
       }
       await w.close();
       if (((crc ^ 0xffffffff) >>> 0) !== e.crc) throw new Error(`"${e.name}" did not load correctly. Copy the backup file to the USB drive again.`);
+      if (e.have) {
+        const hh = await dir.getFileHandle(`${e.name}.have`, { create: true });
+        const hw = await hh.createWritable();
+        try {
+          await hw.write(new Uint8Array(e.have).fill(1));
+        } catch (err) {
+          try { await hw.abort?.(); } catch {}
+          if (err?.name === 'QuotaExceededError')
+            throw new Error('This browser has not enough free disk space for the game data. Free some space and try again.');
+          throw err;
+        }
+        await hw.close();
+        done += e.have;
+      }
     }
     progress(1, 1);
-    say(`Loaded ${tab.files.length} files (${fmt(total)}) into this browser. Go back to the game and reload the page: the data is on this device now.`);
+    say(`Loaded ${items.length} files (${fmt(total)}) into this browser.${leftOut ? ` ${leftOut} files in the file are not used by this site and were left out.` : ''} Go back to the game and reload the page: the data is on this device now.`);
   } catch (e) {
     say(`Loading stopped: ${e?.message ?? e}`, true);
     if (!total) el.bar.hidden = true;
