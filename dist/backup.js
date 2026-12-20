@@ -11,6 +11,7 @@
 const MAGIC = 'NFSU2D01';
 const OFFLINE_MAGIC = 'NFSU2O01';
 const CHUNK = 4 * 1024 * 1024;      // read/write size
+const BLOCK = 1048576;              // the game's block size: one ".have" byte per 1 MB
 const CACHE_DIR = 'cache';
 
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -216,7 +217,7 @@ async function load(file) {
         if (!e.name.startsWith('data/')) continue;    // the site and game.wasm files: the site already has them
         const m = man.get(e.name.slice(5));
         if (!m || m.size !== e.size) { leftOut++; continue; }   // data this site does not use
-        items.push({ name: flatName(m), off: e.off, size: e.size, crc: e.crc, have: Math.max(1, Math.ceil(e.size / CHUNK)) });
+        items.push({ name: flatName(m), off: e.off, size: e.size, crc: e.crc, have: Math.ceil(e.size / BLOCK) });
       }
       if (!items.length)
         throw new Error('This offline file has no game data inside. Make the full nfsu2-offline.bin with your game folder, or pick the backup file you saved with "Save to a file".');
