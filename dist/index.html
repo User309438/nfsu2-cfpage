@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-cover>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d0d0d">
+<meta name="theme-color" content="#f4f6fb">
 <title>Study Hub</title>
 <meta name="description" content="Study Hub is a browser workspace for study sessions, revision and practice. Organise your work, track progress and stay focused in a simple dark layout.">
 <meta name="keywords" content="study, revision, study hub, learning, practice, focus, study sessions, education">
@@ -19,11 +19,13 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Study Hub">
 <meta name="twitter:description" content="A browser workspace for study sessions, revision and practice.">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/svg+xml" href="/study-icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/study-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/study-icon-16.png">
 <link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="apple-touch-icon" href="/study-icon-180.png">
 <link rel="stylesheet" href="/main.css">
+<link rel="stylesheet" href="/study.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -42,9 +44,98 @@
 </script>
 <script defer src="/boot.js"></script>
 <script defer src="/server.js"></script>
-<script type="module" src="/main.js"></script>
+<script defer src="/study.js"></script>
 </head>
 <body data-phase="boot">
+
+<!-- Study Hub cover page: shown first on "/" (styles: study.css, behaviour: study.js).
+     A secret key combo removes data-cover from <html> and loads main.js (the game page below). -->
+<div id="study-hub">
+  <header class="sh-top">
+    <button type="button" class="sh-brand" id="sh-brand" aria-label="Study Hub home">
+      <svg class="sh-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="shg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f86f7"/><stop offset="1" stop-color="#254dd8"/></linearGradient></defs><rect width="64" height="64" rx="14.7" fill="url(#shg)"/><rect x="12.9" y="18" width="18.3" height="30.5" rx="2.4" fill="#fff"/><rect x="32.8" y="18" width="18.3" height="30.5" rx="2.4" fill="#fff"/><path fill="#93b4f9" d="M16.3 25.7h11.5v1.8H16.3zM16.3 31.4h11.5v1.8H16.3zM16.3 37.2h11.5v1.8H16.3zM37.1 25.7h9.6v1.8h-9.6zM37.1 31.4h9.6v1.8h-9.6zM37.1 37.2h9.6v1.8h-9.6z"/><path fill="#fbbf24" d="M41.6 18h4.6v20.4l-2.3-3-2.3 3z"/></svg>
+      <span>Study Hub</span>
+    </button>
+    <nav class="sh-top-nav" aria-label="Study Hub">
+      <button type="button" class="sh-nav-btn is-on">Home</button>
+      <button type="button" class="sh-nav-btn">Classes</button>
+      <button type="button" class="sh-nav-btn">Calendar</button>
+      <button type="button" class="sh-nav-btn">To-do</button>
+    </nav>
+    <label class="sh-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="search" placeholder="Search your classes and notes" aria-label="Search your classes and notes"></label>
+    <div class="sh-top-end">
+      <span class="sh-pill">12-day streak</span>
+      <button type="button" class="sh-avatar" aria-label="Account: Jamie">J</button>
+    </div>
+  </header>
+  <div class="sh-body">
+    <aside class="sh-side" aria-label="Classes and study tools">
+      <p class="sh-side-title">Classes</p>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#2563eb">M</span><span><b>Mathematics</b><small>Algebra II · Period 2</small></span></button>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#15803d">B</span><span><b>Biology</b><small>Cell Structure · Period 4</small></span></button>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#b45309">H</span><span><b>History</b><small>Modern Europe · Period 3</small></span></button>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#7e22ce">E</span><span><b>English Literature</b><small>Poetry &amp; Prose · Period 5</small></span></button>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#0e7490">P</span><span><b>Physics</b><small>Motion &amp; Forces · Period 1</small></span></button>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#be123c">C</span><span><b>Chemistry</b><small>Bonding &amp; Reactions · Period 6</small></span></button>
+      <p class="sh-side-title">Study tools</p>
+      <button type="button" class="sh-side-link">Flashcards</button>
+      <button type="button" class="sh-side-link">Practice quiz</button>
+      <button type="button" class="sh-side-link">My notes</button>
+      <button type="button" class="sh-side-link">Focus timer</button>
+      <div class="sh-side-card">
+        <p class="sh-side-card-title">This week</p>
+        <p class="sh-side-card-num">12 <span>of 15 tasks done</span></p>
+        <div class="sh-progress"><i style="width:80%"></i></div>
+        <p class="sh-side-card-note">3 tasks left before Friday. Nice pace.</p>
+      </div>
+    </aside>
+    <main class="sh-main">
+      <div class="sh-hello">
+        <div class="sh-hello-text">
+          <p class="sh-date" id="sh-date">Friday, 25 December</p>
+          <h1 id="sh-greet">Good morning, Jamie</h1>
+          <p class="sh-sub">You have 4 tasks due this week and 2 classes today.</p>
+        </div>
+        <div class="sh-focus">
+          <p class="sh-focus-label">Focus session</p>
+          <p class="sh-focus-time">25:00</p>
+          <button type="button" class="sh-focus-btn">Start focus</button>
+        </div>
+      </div>
+      <div class="sh-grid">
+        <section class="sh-card" aria-labelledby="sh-due-title">
+          <div class="sh-card-head"><h2 id="sh-due-title">Due this week</h2><button type="button" class="sh-link">View all</button></div>
+          <ul class="sh-tasks">
+            <li><label class="sh-task"><input type="checkbox"><span class="sh-check" aria-hidden="true"></span><span class="sh-task-text"><b>Worksheet 7.3 — Quadratic equations</b><small>Mathematics · Algebra II</small></span><span class="sh-chip" style="--c:#2563eb">Today</span></label></li>
+            <li><label class="sh-task"><input type="checkbox"><span class="sh-check" aria-hidden="true"></span><span class="sh-task-text"><b>Cell structure revision questions</b><small>Biology · Unit 4</small></span><span class="sh-chip" style="--c:#15803d">Tomorrow</span></label></li>
+            <li><label class="sh-task"><input type="checkbox"><span class="sh-check" aria-hidden="true"></span><span class="sh-task-text"><b>Essay outline — Industrial Revolution</b><small>History · Modern Europe</small></span><span class="sh-chip" style="--c:#b45309">Friday</span></label></li>
+            <li><label class="sh-task"><input type="checkbox"><span class="sh-check" aria-hidden="true"></span><span class="sh-task-text"><b>Read chapters 4–6: To Kill a Mockingbird</b><small>English Literature · Poetry &amp; Prose</small></span><span class="sh-chip" style="--c:#7e22ce">Monday</span></label></li>
+          </ul>
+        </section>
+        <section class="sh-card" aria-labelledby="sh-notes-title">
+          <div class="sh-card-head"><h2 id="sh-notes-title">Quick notes</h2><button type="button" class="sh-link">Open notes</button></div>
+          <div class="sh-note">
+            <p><b>Biology — Cell structure</b> <span class="sh-note-tag">Unit 4</span></p>
+            <p>• Mitochondria = energy (ATP)</p>
+            <p>• Ribosomes = protein synthesis</p>
+            <p>• Revise: diffusion vs osmosis</p>
+            <p>• Quiz on Thursday</p>
+          </div>
+        </section>
+      </div>
+      <section class="sh-card" aria-labelledby="sh-classes-title">
+        <div class="sh-card-head"><h2 id="sh-classes-title">Your classes</h2><button type="button" class="sh-link">All classes</button></div>
+        <div class="sh-cards">
+          <article class="sh-class-card" style="--c:#2563eb"><span class="sh-class-ico">M</span><h3>Mathematics</h3><p>Algebra II · Mr. Weber</p><p class="sh-next">Next: Today, 09:40 · Room 204</p><div class="sh-progress"><i style="width:66%"></i></div><small>Unit 4 of 6</small></article>
+          <article class="sh-class-card" style="--c:#15803d"><span class="sh-class-ico">B</span><h3>Biology</h3><p>Cell Structure · Ms. Keller</p><p class="sh-next">Next: Today, 11:20 · Lab 2</p><div class="sh-progress"><i style="width:50%"></i></div><small>Unit 3 of 6</small></article>
+          <article class="sh-class-card" style="--c:#b45309"><span class="sh-class-ico">H</span><h3>History</h3><p>Modern Europe · Mr. Brandt</p><p class="sh-next">Next: Tomorrow, 08:55 · Room 118</p><div class="sh-progress"><i style="width:75%"></i></div><small>Unit 3 of 4</small></article>
+          <article class="sh-class-card" style="--c:#7e22ce"><span class="sh-class-ico">E</span><h3>English Literature</h3><p>Poetry &amp; Prose · Mrs. Lange</p><p class="sh-next">Next: Tomorrow, 10:30 · Room 207</p><div class="sh-progress"><i style="width:40%"></i></div><small>Unit 2 of 5</small></article>
+        </div>
+      </section>
+      <p class="sh-foot">Study Hub · Learning workspace · Your notes stay on this device</p>
+    </main>
+  </div>
+</div>
 
 <main class="app" id="app">
   <header class="top">
@@ -136,375 +227,3 @@
         <button type="button" class="tab" role="tab" data-tab="mods" data-i18n>Mods</button>
         <button type="button" class="tab" role="tab" data-tab="controls" data-i18n>Controls</button>
       </div>
-
-      <div class="pane" role="tabpanel" data-tab="saves" id="saves">
-        <div class="panel-head">
-          <h3 data-i18n>Screenshots</h3>
-          <div class="row" id="shots-head">
-            <p class="hint key-only" data-i18n-html>Screenshot with <kbd>F12</kbd></p>
-            <button type="button" class="text-btn" id="shots-clear" hidden data-i18n>Delete all</button>
-          </div>
-        </div>
-        <p class="hint" id="shots-info" hidden data-i18n>None yet.</p>
-        <ul class="shots" id="shots" data-i18n-attr="aria-label" aria-label="Screenshots in this browser"></ul>
-        <div class="panel-head sub" id="profiles-head">
-          <div class="head-title">
-            <h3 data-i18n>Profiles</h3>
-            <p class="hint" id="played" hidden></p>
-          </div>
-          <div class="row">
-            <button type="button" class="btn" id="export" data-i18n>Download backup</button>
-            <label class="btn file-btn" data-i18n-html>Restore<input type="file" id="import"></label>
-          </div>
-        </div>
-        <p class="msg" id="saves-msg" role="status"></p>
-        <ul class="profiles" id="profiles" data-i18n-attr="aria-label" aria-label="Profiles in this browser"></ul>
-        <p class="hint" id="save-how" data-i18n-html>To save your progress: <span class="key-only"><kbd>Esc</kbd> or </span><kbd>Start</kbd> &gt; Garage &gt; Save</p>
-        <div class="vault" id="vault" hidden>
-          <div class="panel-head sub">
-            <h3 data-i18n>Cloud saves</h3>
-            <button type="button" class="btn" id="vault-make" data-i18n>Turn on</button>
-            <p class="hint" id="vault-when" role="status" hidden></p>
-          </div>
-          <form class="vault-row" id="vault-form">
-            <!-- a login form to the browser's passwords: this user name (pwkeep.ts ID, never translated) and the passphrase -->
-            <input type="text" name="username" autocomplete="username" value="Cloud saves" hidden>
-            <div class="keybox masked" id="vault-box">
-              <div class="keyfield">
-                <input type="password" id="vault-input" name="password" placeholder="Enter passphrase" spellcheck="false" autocomplete="current-password" autocapitalize="none" data-i18n-attr="placeholder aria-label" aria-label="Passphrase">
-                <span class="keymask" id="vault-mask" aria-hidden="true"></span>
-              </div>
-              <button type="button" class="icon-btn" id="vault-file" data-i18n-attr="aria-label" aria-label="Download passphrase" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
-              <button type="button" class="icon-btn eye" id="vault-eye" aria-label="Show passphrase" aria-pressed="false"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1Q11.3 5 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.3-.5 4.6-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
-            </div>
-            <button type="submit" class="btn" id="vault-load" data-i18n>Load</button>
-          </form>
-          <p class="hint" id="vault-about" data-i18n>Loads your saves and username, and syncs them between your devices.</p>
-          <p class="hint" id="vault-claim" hidden></p>
-          <p class="hint warn" id="vault-status" role="status"></p>
-          <div id="vault-sides"></div>
-          <div class="row" id="vault-conflict" hidden>
-            <button type="button" class="btn" id="vault-mine" data-i18n>Keep this browser's</button>
-            <button type="button" class="btn" id="vault-theirs" data-i18n>Use the cloud's</button>
-          </div>
-          <div class="row" id="vault-on" hidden>
-            <button type="button" class="text-btn" id="vault-sync" data-i18n>Sync now</button>
-            <button type="button" class="text-btn" id="vault-earlier" hidden>Go back</button>
-            <button type="button" class="text-btn" id="vault-stop" data-i18n>Stop syncing</button>
-            <button type="button" class="text-btn" id="vault-delete" data-i18n>Delete from cloud</button>
-          </div>
-          <p class="hint" id="vault-replaced" hidden><span id="vault-replaced-text"></span> <button type="button" class="text-btn" id="vault-putback" data-i18n>Put back</button></p>
-          <p class="msg" id="vault-msg" role="status"></p>
-        </div>
-        <p class="msg warn" id="storage-note" hidden></p>
-      </div>
-
-      <div class="pane" role="tabpanel" data-tab="online" id="online" hidden>
-        <p class="hint" id="online-note" hidden></p>
-        <div id="online-body"></div>
-      </div>
-
-      <!-- the Crews setting (settings-ui.ts), then the friends (friends.ts FriendsPanel) -->
-      <div class="pane" role="tabpanel" data-tab="friends" hidden>
-        <div id="crews-body"></div>
-        <div id="friends"></div>
-      </div>
-
-      <!-- the settings (settings-ui.ts), then the game data on this device (saves-ui.ts), the lines without a row and the
-           file as text (settings-ui.ts) -->
-      <div class="pane" role="tabpanel" data-tab="game" hidden>
-        <p class="hint" id="settings-note">Changes apply the next time you start.</p>
-        <div id="settings-body"></div>
-        <div id="game-data">
-          <h3 data-i18n>Gxme data on this device</h3>
-          <p class="hint" id="cache-info">Counting…</p>
-          <div class="bar" id="data-bar" role="progressbar" data-i18n-attr="aria-label" aria-label="Gxme data preload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
-            <div class="bar-fill"></div>
-          </div>
-          <div class="row">
-            <button type="button" class="btn" id="fetch-all" hidden>Preload the gxme data</button>
-            <button type="button" class="btn" id="clear-cache" data-i18n>Delete gxme data</button>
-            <a class="btn" href="/backup.html">Back up gxme data</a>
-          </div>
-          <p class="msg" id="data-msg" role="status"></p>
-        </div>
-        <div id="settings-lines"></div>
-        <div class="raw">
-          <button type="button" class="text-btn" id="settings-reset-all" data-i18n>Reset all settings</button>
-          <details id="settings-raw">
-            <summary data-i18n>Edit settings.ini as text</summary>
-            <textarea id="settings-text" spellcheck="false" rows="20" wrap="off" aria-label="settings.ini"></textarea>
-            <div class="row">
-              <button type="button" class="btn" id="settings-text-save" data-i18n>Save file</button>
-              <span class="hint" id="settings-text-msg" role="status"></span>
-            </div>
-          </details>
-        </div>
-      </div>
-
-      <!-- the mods (mods.ts): their rows (mods-ui.ts; a setting's row is settings-ui.ts's) -->
-      <div class="pane" role="tabpanel" data-tab="mods" id="mods" hidden>
-        <p class="hint" id="mods-note">The add-ons in this workspace and their makers (translations: the Translations tab). Changes apply the next time you start.</p>
-        <div id="mods-body"></div>
-      </div>
-
-      <div class="pane" role="tabpanel" data-tab="controls" id="controls" hidden>
-        <div id="keys">
-          <div class="tabs" role="tablist" data-i18n-attr="aria-label" aria-label="Controls">
-            <button type="button" class="tab" role="tab" data-tab="keys"><span class="key-only" data-i18n>Keyboard</span><span class="touch-only" data-i18n>Touch</span></button>
-            <button type="button" class="tab" role="tab" data-tab="pad" data-i18n>Controller</button>
-            <button type="button" class="tab" role="tab" data-tab="site" data-i18n>Site</button>
-          </div>
-          <div class="tab-panel" role="tabpanel" data-tab="keys">
-            <p class="hint touch-only" data-i18n>Tap the on-screen menus, or use the arrows, OK and Back beside them. Touch controls show while you drive.</p>
-            <!-- the steering's list, the position's, Nitro's and the level horizon's switches and the sizes: controls.ts -->
-            <div class="set touch-only" data-steer>
-              <label class="set-label" data-i18n>Steering</label>
-              <p class="set-help" data-i18n>The button at the gxme's top right switches it too.</p>
-              <div class="set-control"><select></select></div>
-            </div>
-            <div class="set touch-only" data-position>
-              <label class="set-label" data-i18n>Position</label>
-              <p class="set-help" data-i18n>Which thumb steers. Moved in keeps the controls off the screen's edges.</p>
-              <div class="set-control"><select></select></div>
-            </div>
-            <div class="set touch-only" data-nitro>
-              <label class="set-label" data-i18n>Nitro on the steering side</label>
-              <p class="set-help" data-i18n>For the thumb that isn't on Gas.</p>
-              <div class="set-control"><span class="val" aria-hidden="true"></span><input type="checkbox" class="switch" role="switch"></div>
-            </div>
-            <div class="set touch-only" data-level>
-              <label class="set-label" data-i18n>Level horizon</label>
-              <p class="set-help" data-i18n>With tilt steering, keeps the horizon level.</p>
-              <div class="set-control"><span class="val" aria-hidden="true"></span><input type="checkbox" class="switch" role="switch"></div>
-            </div>
-            <div class="set touch-only" data-size>
-              <label class="set-label" data-i18n>Control size</label>
-              <p class="set-help" data-i18n>Auto sizes them for this screen.</p>
-              <div class="set-control"><select></select></div>
-            </div>
-            <div class="set touch-only" data-menu-size>
-              <label class="set-label" data-i18n>Menu button size</label>
-              <p class="set-help" data-i18n>The gxme's menu arrows and bottom buttons. Auto makes the arrows finger-sized and leaves the bottom buttons as they are.</p>
-              <div class="set-control"><select></select></div>
-            </div>
-            <dl class="keys key-only">
-              <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd data-i18n>Throttle, brake and reverse</dd></div>
-              <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd data-i18n>Steer (or W S A D)</dd></div>
-              <div><dt><kbd>Alt</kbd></dt><dd data-i18n>Nitrous</dd></div>
-              <div><dt><kbd data-i18n>Space</kbd></dt><dd data-i18n>Handbrake</dd></div>
-              <div><dt><kbd>Shift</kbd> <kbd data-i18n>Ctrl</kbd></dt><dd data-i18n>Shift up, shift down (manual)</dd></div>
-              <div><dt><kbd>C</kbd> <kbd>B</kbd></dt><dd data-i18n>Camera, look back</dd></div>
-              <div><dt><kbd>R</kbd></dt><dd data-i18n>Respawn</dd></div>
-              <div><dt><kbd>H</kbd> <kbd>J</kbd></dt><dd data-i18n>Hydraulics (hold, then the arrows)</dd></div>
-              <!-- this site's own: the keys the player gave them (sitekeys.ts siteKeyList; a row without one hides), set in Site -->
-              <div data-key-of="horn"><dt><kbd>N</kbd></dt><dd data-i18n>Horn (with other players)</dd></div>
-              <div data-key-of="lights"><dt><kbd>G</kbd></dt><dd data-i18n>Headlights off or on; hold for high beam</dd></div>
-              <div data-key-of="drift"><dt><kbd>X</kbd></dt><dd data-i18n>Drift mode (in free roam)</dd></div>
-              <div data-key-of="showoff"><dt><kbd>O</kbd></dt><dd data-i18n>Open hood, then trunk, then doors, then all (parked, in free roam)</dd></div>
-              <div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd data-i18n>Quick chat (with other players): group, then phrase</dd></div>
-              <div data-key-of="message"><dt><kbd>I</kbd></dt><dd data-i18n>Message a friend (in free roam)</dd></div>
-              <div><dt><kbd>Enter</kbd></dt><dd data-i18n>Start an event, take an outrun</dd></div>
-              <div><dt><kbd>M</kbd> <kbd>Tab</kbd></dt><dd data-i18n>Map, messages</dd></div>
-              <div><dt><kbd>Esc</kbd> <kbd>P</kbd></dt><dd data-i18n>Pause</dd></div>
-            </dl>
-            <p class="hint key-only" data-i18n>In menus: arrow keys and Enter, Esc goes back. Change keys in the gxme's Options, Controls.</p>
-          </div>
-          <!-- the controller's drawing: controls.ts; under it the Controller settings (settings-ui.ts), on the page only -->
-          <div class="tab-panel" role="tabpanel" data-tab="pad" hidden><div id="controller-body" data-keep></div></div>
-          <!-- this site's own controls, each with its key and button: sitekeys.ts SiteKeysView (on the start page they are
-               set here by a press; the menu's copy only shows them) -->
-          <div class="tab-panel" role="tabpanel" data-tab="site" hidden>
-            <dl class="keys touch-only">
-              <div><dt><kbd>☰</kbd></dt><dd data-i18n>Menu: full screen, controls, log, quit</dd></div>
-            </dl>
-            <div class="site-box"></div>
-            <dl class="keys site-fixed">
-              <div><dt data-i18n-html><kbd>Home</kbd> or both sticks pressed in</dt><dd data-i18n>The menu, on a controller</dd></div>
-              <div class="key-only"><dt data-i18n-html>Hold <kbd>Esc</kbd></dt><dd data-i18n>Leave full screen</dd></div>
-            </dl>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-</main>
-
-<div class="stage" id="stage" hidden>
-  <button type="button" class="stage-menu" id="stage-menu" tabindex="-1" data-i18n-attr="aria-label" aria-label="Menu" data-nfsu2-ui hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
-  <div class="hud-fps" id="fps" hidden></div>
-  <div class="toasts">
-    <div class="toast queue" id="queue" hidden></div>
-    <div class="toast" id="toast" hidden></div>
-    <div class="toast" id="toast-also" hidden></div>
-  </div>
-  <div class="toast away" id="away" role="status" hidden></div>
-  <div class="toast away" id="removed" role="alert" hidden></div>
-  <div class="notices" id="notices" role="status" aria-live="polite"></div>
-  <div class="ov-card lobby" id="lobby" role="status" aria-live="polite" hidden></div>
-  <div class="lobby-cover" id="lobby-cover" role="status" aria-live="polite" hidden></div>
-</div>
-
-<div class="page-toast" id="page-toast" role="status" aria-live="polite"></div>
-
-<!-- the page menu (F9): its list, or in its place its World, Crews or Friends (a game in free roam) or its Controls (shell.ts menuPage) -->
-<dialog class="dlg menu" id="menu" aria-labelledby="menu-title">
-  <div class="menu-page" id="menu-main">
-    <div class="menu-head">
-      <h2 id="menu-title" data-i18n>Menu</h2>
-      <button type="button" class="text-btn" data-act="resume" data-i18n>Close</button>
-    </div>
-    <div class="menu-body">
-      <div class="menu-block">
-        <button type="button" class="menu-row go" data-act="offline" hidden data-i18n>Stop waiting: work offline</button>
-        <button type="button" class="menu-row go" data-act="friend" hidden></button>
-        <button type="button" class="menu-row" data-act="worlds" hidden><span data-i18n>World</span><span class="menu-val"></span></button>
-        <button type="button" class="menu-row" data-act="tracks" hidden><span data-i18n>Tracks</span><span class="menu-val"></span></button>
-        <button type="button" class="menu-row" data-act="solid" data-i18n-attr="title" title="Off: collide with every car. Players: drive through other players' cars. Everything: through traffic and tuners too." hidden><span data-i18n>Ghost mode</span><span class="menu-val"></span></button>
-        <button type="button" class="menu-row" data-act="crews" hidden><span data-i18n>Crews</span><span class="menu-val"></span></button>
-        <button type="button" class="menu-row" data-act="friends" hidden><span data-i18n>Friends</span><span class="menu-val menu-dot"></span></button>
-      </div>
-      <div class="menu-block">
-        <div class="menu-radio">
-          <button type="button" class="menu-row" data-act="radio" aria-pressed="false"><span data-i18n>Radio</span><span class="menu-val" id="radio-label"></span></button>
-          <button type="button" class="icon" data-act="radio-folder" data-i18n-attr="aria-label title" aria-label="Music folder" title="Music folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button>
-          <button type="button" class="icon" data-act="playlist" data-i18n-attr="aria-label title" aria-label="Playlist" title="Playlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
-        </div>
-        <button type="button" class="menu-row" data-act="fullscreen"><span data-i18n>Full screen</span><span class="menu-val"></span></button>
-        <button type="button" class="menu-row" data-act="help" data-i18n>Controls</button>
-        <button type="button" class="menu-row bad" data-act="quit">Quit gxme</button>
-      </div>
-    </div>
-    <p class="menu-foot"><span id="menu-save"></span><button type="button" class="text-btn" data-act="log" data-i18n>Download log</button></p>
-  </div>
-  <!-- the worlds, each with how many are in free roam there: one picked, the game is in it at once (shell.ts openWorlds) -->
-  <div class="menu-page" id="menu-worlds" hidden>
-    <div class="menu-head">
-      <button type="button" class="menu-back" data-act="back" data-i18n-attr="aria-label title" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="menu-worlds-title" data-i18n>World</span></button>
-      <button type="button" class="text-btn" data-act="resume" data-i18n>Close</button>
-    </div>
-    <div class="menu-block menu-worlds" id="menu-worlds-box"></div>
-  </div>
-  <!-- the race tracks' maps, each with how many are there, and the way back to the city: one picked, the game goes there
-       (shell.ts openTracks) -->
-  <div class="menu-page" id="menu-tracks" hidden>
-    <div class="menu-head">
-      <button type="button" class="menu-back" data-act="back" data-i18n-attr="aria-label title" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="menu-tracks-title" data-i18n>Tracks</span></button>
-      <button type="button" class="text-btn" data-act="resume" data-i18n>Close</button>
-    </div>
-    <p class="menu-note" id="menu-tracks-note" hidden></p>
-    <div class="menu-block menu-worlds" id="menu-tracks-box"></div>
-  </div>
-  <!-- the Crews row's control, which changes the game's crews at once; ‹ back to the list -->
-  <div class="menu-page" id="menu-crews" hidden>
-    <div class="menu-head">
-      <button type="button" class="menu-back" data-act="back" data-i18n-attr="aria-label title" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="menu-crews-title" data-i18n>Crews</span></button>
-      <button type="button" class="text-btn" data-act="resume" data-i18n>Close</button>
-    </div>
-    <p class="menu-note" id="menu-crews-help" data-i18n>Players with the same crew name always see each other in free roam, in the crew's colour. Type a name to start or join a crew (up to 4).</p>
-    <div class="menu-block menu-crews" id="menu-crews-box"></div>
-  </div>
-  <!-- requests, the friends in free roam (Join, Invite), the others, a request by name; the line on Join only where a friend has one -->
-  <div class="menu-page" id="menu-friends" hidden>
-    <div class="menu-head">
-      <button type="button" class="menu-back" data-act="back" data-i18n-attr="aria-label title" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="menu-friends-title" data-i18n>Friends</span></button>
-      <button type="button" class="text-btn" data-act="resume" data-i18n>Close</button>
-    </div>
-    <p class="menu-note" id="menu-friends-help" data-i18n>Join takes you to your friend: their world, their track and their car.</p>
-    <div class="menu-block menu-friends" id="menu-friends-box"></div>
-  </div>
-  <!-- the start page's Controls sheet, copied (shell.ts openHelp) -->
-  <div class="menu-page" id="menu-controls" hidden>
-    <div class="menu-head">
-      <button type="button" class="menu-back" data-act="back" data-i18n-attr="aria-label title" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="menu-controls-title" data-i18n>Controls</span></button>
-      <button type="button" class="text-btn" data-act="resume" data-i18n>Close</button>
-    </div>
-    <div class="menu-sheet" id="help-body"></div>
-  </div>
-</dialog>
-
-<dialog class="dlg playlist" id="playlist" aria-labelledby="playlist-title">
-  <form method="dialog" class="dlg-head">
-    <h2 id="playlist-title" data-i18n>Playlist</h2>
-    <button class="btn" value="close" data-i18n>Back</button>
-  </form>
-  <label class="track" id="playlist-shuffle"><span data-i18n>Shuffle</span><input type="checkbox" class="switch" role="switch"></label>
-  <div id="playlist-body"></div>
-</dialog>
-
-<dialog class="dlg shot-view" id="shot-view" aria-labelledby="shot-title">
-  <form method="dialog" class="dlg-head">
-    <div>
-      <h2 id="shot-title" data-i18n>Screenshot</h2>
-      <p class="hint" id="shot-when"></p>
-    </div>
-    <button class="btn" value="close" data-i18n>Close</button>
-  </form>
-  <img id="shot-img" alt="">
-  <div class="shot-foot">
-    <button type="button" class="btn" data-act="newer" aria-keyshortcuts="ArrowLeft" data-i18n>‹ Newer</button>
-    <button type="button" class="btn" data-act="older" aria-keyshortcuts="ArrowRight" data-i18n>Older ›</button>
-    <span class="hint" id="shot-meta"></span>
-    <button type="button" class="btn" data-act="download" data-i18n>Download</button>
-    <button type="button" class="btn danger" data-act="delete" data-i18n>Delete</button>
-  </div>
-</dialog>
-
-
-<!-- a Mods tab row's (i): its mod, both of a shared row, or a group of our changes (mods-ui.ts) -->
-<dialog class="dlg mod-info" id="mod-info" aria-labelledby="mod-info-title">
-  <form method="dialog" class="dlg-head">
-    <div>
-      <h2 id="mod-info-title"></h2>
-      <p class="hint" id="mod-info-by" hidden></p>
-    </div>
-    <button class="btn" value="close" autofocus data-i18n>Close</button>
-  </form>
-  <div id="mod-info-body"></div>
-</dialog>
-
-<dialog class="dlg" id="donate" aria-labelledby="donate-title">
-  <form method="dialog">
-    <h2 id="donate-title" data-i18n>Support the project</h2>
-    <p data-i18n>To help with hosting and development costs, you can buy me a coffee on Ko-fi. Everyone gets the same features, with no paid perks.</p>
-    <div class="row end">
-      <button class="btn" value="close" data-i18n>Not now</button>
-      <a class="btn selected" id="donate-go" href="https://ko-fi.com/nfsu2xyz" target="_blank" rel="noopener noreferrer" data-i18n>Donate on Ko-fi</a>
-    </div>
-  </form>
-</dialog>
-
-<!-- a conversation with a friend (messages.ts ChatDialog), from the Friends tab's envelope -->
-<dialog class="dlg chat" id="chat-pop" aria-labelledby="chat-pop-title">
-  <form method="dialog" class="dlg-head">
-    <h2 id="chat-pop-title"></h2>
-    <button class="btn" value="close" data-i18n>Close</button>
-  </form>
-  <div id="chat-log" aria-live="polite"></div>
-  <div class="dlg-field">
-    <input type="text" id="chat-text" autocomplete="off" enterkeyhint="send" aria-labelledby="chat-pop-title">
-    <button type="button" class="btn selected" id="chat-send" data-i18n>Send</button>
-  </div>
-  <div class="chat-foot"><span id="chat-note"></span><span id="chat-left"></span></div>
-</dialog>
-
-<dialog class="dlg confirm" id="claim-check" aria-labelledby="claim-check-title">
-  <h2 id="claim-check-title"></h2>
-  <p class="claim-about"></p>
-  <div class="claim-check"></div>
-  <div class="row end"><button type="button" class="btn claim-no"></button></div>
-</dialog>
-
-<dialog class="dlg confirm" id="confirm" aria-labelledby="confirm-title">
-  <form method="dialog">
-    <h2 id="confirm-title"></h2>
-    <div id="confirm-body"></div>
-    <div class="row end">
-      <button class="btn" value="cancel" id="confirm-cancel" formnovalidate>Cancel</button>
-      <button class="btn selected" value="ok" id="confirm-ok"></button>
-    </div>
-  </form>
-</dialog>
-
-</body>
-</html>
