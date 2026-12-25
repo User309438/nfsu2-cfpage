@@ -1,0 +1,31 @@
+name: Rebuild index
+
+on:
+  push:
+    paths:
+      - '.github/make-index.py'
+      - 'dist/study-cover.html'
+      - '.github/workflows/rebuild-index.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild dist/index.html from the bfdef53 version
+        run: |
+          set -e
+          git show bfdef53cff618ae3a696fc0f19612f1e24c8f56c:dist/index.html > /tmp/old-index.html
+          python3 .github/make-index.py /tmp/old-index.html dist/study-cover.html dist/index.html
+          git rm -q -f placeholder-read.txt || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/index.html
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Restore full dist/index.html with the Study Hub cover"
+          git push
