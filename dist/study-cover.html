@@ -1,0 +1,88 @@
+<!-- Study Hub cover page: shown first on "/" (styles: study.css, behaviour: study.js).
+     A secret key combo removes data-cover from <html> and loads main.js (the game page below). -->
+<div id="study-hub">
+  <header class="sh-top">
+    <button type="button" class="sh-brand" id="sh-brand" aria-label="Study Hub home">
+      <svg class="sh-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="shg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f86f7"/><stop offset="1" stop-color="#254dd8"/></linearGradient></defs><rect width="64" height="64" rx="14.7" fill="url(#shg)"/><rect x="12.9" y="18" width="18.3" height="30.5" rx="2.4" fill="#fff"/><rect x="32.8" y="18" width="18.3" height="30.5" rx="2.4" fill="#fff"/><path fill="#93b4f9" d="M16.3 25.7h11.5v1.8H16.3zM16.3 31.4h11.5v1.8H16.3zM16.3 37.2h11.5v1.8H16.3zM37.1 25.7h9.6v1.8h-9.6zM37.1 31.4h9.6v1.8h-9.6zM37.1 37.2h9.6v1.8h-9.6z"/><path fill="#fbbf24" d="M41.6 18h4.6v20.4l-2.3-3-2.3 3z"/></svg>
+      <span>Study Hub</span>
+    </button>
+    <nav class="sh-top-nav" aria-label="Study Hub">
+      <button type="button" class="sh-nav-btn is-on">Home</button>
+      <button type="button" class="sh-nav-btn">Classes</button>
+      <button type="button" class="sh-nav-btn">Calendar</button>
+      <button type="button" class="sh-nav-btn">To-do</button>
+    </nav>
+    <label class="sh-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="search" placeholder="Search your classes and notes" aria-label="Search your classes and notes"></label>
+    <div class="sh-top-end">
+      <span class="sh-pill">12-day streak</span>
+      <button type="button" class="sh-avatar" aria-label="Account: Jamie">J</button>
+    </div>
+  </header>
+  <div class="sh-body">
+    <aside class="sh-side" aria-label="Classes and study tools">
+      <p class="sh-side-title">Classes</p>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#2563eb">M</span><span><b>Mathematics</b><small>Algebra II · Period 2</small></span></button>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#15803d">B</span><span><b>Biology</b><small>Cell Structure · Period 4</small></span></button>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#b45309">H</span><span><b>History</b><small>Modern Europe · Period 3</small></span></button>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#7e22ce">E</span><span><b>English Literature</b><small>Poetry &amp; Prose · Period 5</small></span></button>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#0e7490">P</span><span><b>Physics</b><small>Motion &amp; Forces · Period 1</small></span></button>
+      <button type="button" class="sh-class-item"><span class="sh-dot" style="--c:#be123c">C</span><span><b>Chemistry</b><small>Bonding &amp; Reactions · Period 6</small></span></button>
+      <p class="sh-side-title">Study tools</p>
+      <button type="button" class="sh-side-link">Flashcards</button>
+      <button type="button" class="sh-side-link">Practice quiz</button>
+      <button type="button" class="sh-side-link">My notes</button>
+      <button type="button" class="sh-side-link">Focus timer</button>
+      <div class="sh-side-card">
+        <p class="sh-side-card-title">This week</p>
+        <p class="sh-side-card-num">12 <span>of 15 tasks done</span></p>
+        <div class="sh-progress"><i style="width:80%"></i></div>
+        <p class="sh-side-card-note">3 tasks left before Friday. Nice pace.</p>
+      </div>
+    </aside>
+    <main class="sh-main">
+      <div class="sh-hello">
+        <div class="sh-hello-text">
+          <p class="sh-date" id="sh-date">Friday, 25 December</p>
+          <h1 id="sh-greet">Good morning, Jamie</h1>
+          <p class="sh-sub">You have 4 tasks due this week and 2 classes today.</p>
+        </div>
+        <div class="sh-focus">
+          <p class="sh-focus-label">Focus session</p>
+          <p class="sh-focus-time">25:00</p>
+          <button type="button" class="sh-focus-btn">Start focus</button>
+        </div>
+      </div>
+      <div class="sh-grid">
+        <section class="sh-card" aria-labelledby="sh-due-title">
+          <div class="sh-card-head"><h2 id="sh-due-title">Due this week</h2><button type="button" class="sh-link">View all</button></div>
+          <ul class="sh-tasks">
+            <li><label class="sh-task"><input type="checkbox"><span class="sh-check" aria-hidden="true"></span><span class="sh-task-text"><b>Worksheet 7.3 — Quadratic equations</b><small>Mathematics · Algebra II</small></span><span class="sh-chip" style="--c:#2563eb">Today</span></label></li>
+            <li><label class="sh-task"><input type="checkbox"><span class="sh-check" aria-hidden="true"></span><span class="sh-task-text"><b>Cell structure revision questions</b><small>Biology · Unit 4</small></span><span class="sh-chip" style="--c:#15803d">Tomorrow</span></label></li>
+            <li><label class="sh-task"><input type="checkbox"><span class="sh-check" aria-hidden="true"></span><span class="sh-task-text"><b>Essay outline — Industrial Revolution</b><small>History · Modern Europe</small></span><span class="sh-chip" style="--c:#b45309">Friday</span></label></li>
+            <li><label class="sh-task"><input type="checkbox"><span class="sh-check" aria-hidden="true"></span><span class="sh-task-text"><b>Read chapters 4–6: To Kill a Mockingbird</b><small>English Literature · Poetry &amp; Prose</small></span><span class="sh-chip" style="--c:#7e22ce">Monday</span></label></li>
+          </ul>
+        </section>
+        <section class="sh-card" aria-labelledby="sh-notes-title">
+          <div class="sh-card-head"><h2 id="sh-notes-title">Quick notes</h2><button type="button" class="sh-link">Open notes</button></div>
+          <div class="sh-note">
+            <p><b>Biology — Cell structure</b> <span class="sh-note-tag">Unit 4</span></p>
+            <p>• Mitochondria = energy (ATP)</p>
+            <p>• Ribosomes = protein synthesis</p>
+            <p>• Revise: diffusion vs osmosis</p>
+            <p>• Quiz on Thursday</p>
+          </div>
+        </section>
+      </div>
+      <section class="sh-card" aria-labelledby="sh-classes-title">
+        <div class="sh-card-head"><h2 id="sh-classes-title">Your classes</h2><button type="button" class="sh-link">All classes</button></div>
+        <div class="sh-cards">
+          <article class="sh-class-card" style="--c:#2563eb"><span class="sh-class-ico">M</span><h3>Mathematics</h3><p>Algebra II · Mr. Weber</p><p class="sh-next">Next: Today, 09:40 · Room 204</p><div class="sh-progress"><i style="width:66%"></i></div><small>Unit 4 of 6</small></article>
+          <article class="sh-class-card" style="--c:#15803d"><span class="sh-class-ico">B</span><h3>Biology</h3><p>Cell Structure · Ms. Keller</p><p class="sh-next">Next: Today, 11:20 · Lab 2</p><div class="sh-progress"><i style="width:50%"></i></div><small>Unit 3 of 6</small></article>
+          <article class="sh-class-card" style="--c:#b45309"><span class="sh-class-ico">H</span><h3>History</h3><p>Modern Europe · Mr. Brandt</p><p class="sh-next">Next: Tomorrow, 08:55 · Room 118</p><div class="sh-progress"><i style="width:75%"></i></div><small>Unit 3 of 4</small></article>
+          <article class="sh-class-card" style="--c:#7e22ce"><span class="sh-class-ico">E</span><h3>English Literature</h3><p>Poetry &amp; Prose · Mrs. Lange</p><p class="sh-next">Next: Tomorrow, 10:30 · Room 207</p><div class="sh-progress"><i style="width:40%"></i></div><small>Unit 2 of 5</small></article>
+        </div>
+      </section>
+      <p class="sh-foot">Study Hub · Learning workspace · Your notes stay on this device</p>
+    </main>
+  </div>
+</div>
